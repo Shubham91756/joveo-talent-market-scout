@@ -95,8 +95,7 @@ Checkpoint state is not persisted across process restarts.
 - `python-dotenv` for optional local `.env` configuration.
 - pytest for automated tests.
 
-There is currently no `pyproject.toml`, requirements file, or other dependency
-manifest. Install the packages explicitly as shown below.
+The repository includes a pinned `requirements.txt` for reproducible dependency installation. There is no `pyproject.toml` or packaged installer.
 
 ## Project structure
 
@@ -105,6 +104,7 @@ manifest. Install the packages explicitly as shown below.
 ├── .env.example
 ├── .gitignore
 ├── README.md
+├── requirements.txt
 ├── WRITEUP.md
 ├── agent/
 │   ├── clarification.py
@@ -123,7 +123,9 @@ manifest. Install the packages explicitly as shown below.
 │   └── skills.py
 ├── samples/
 │   ├── __init__.py
+│   ├── data_analyst_bangalore.json
 │   ├── data_analyst_bangalore.md
+│   ├── engineer_texas.json
 │   ├── engineer_texas.md
 │   ├── run_data_analyst_bangalore.py
 │   ├── run_engineer_texas.py
@@ -180,7 +182,7 @@ python3 --version
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
-python -m pip install langgraph langchain langchain-openai "pydantic>=2,<3" python-dotenv requests pytest
+python -m pip install -r requirements.txt
 [ -f .env ] || cp .env.example .env
 ```
 
@@ -224,12 +226,18 @@ Adzuna searches; it does not disable model calls. With the default
 requesting postings, and the CLI explains that no market brief was generated.
 
 Do not enable live Adzuna search unless you have valid credentials and
-authorization to use the service. One controlled live request for Data Analyst
-jobs in Bangalore, India returned HTTP 200 with five records; local 30-day
-filtering retained two unique postings, neither with salary bounds. No LLM call
-was made during this test. This validates that single API request, not the
-complete LangGraph workflow end to end with live Adzuna retrieval. Automated
-tests continue to use mocked responses.
+authorization to use the service. A separate controlled Adzuna API request for
+Data Analyst jobs in Bangalore, India returned HTTP 200 with five raw records;
+local 30-day filtering retained two unique postings, neither with salary
+bounds. This validated one API request only, not the complete agent workflow.
+
+A subsequent controlled end-to-end agent attempt could not complete because
+the OpenAI API account returned HTTP 429 with error code
+`credit_balance_exhausted` on the model request. The search tool was not
+invoked in that attempt, so it did not validate live tool calling or end-to-end
+retrieval. The issue was API account credit availability; no code-level cause
+was established. The full live workflow therefore remains unverified. The
+standalone Adzuna test and this failed model request are distinct tests.
 
 ## Running the CLI
 
@@ -363,9 +371,12 @@ same brief in graph state.
 
 - The graph uses `InMemorySaver`; interrupted state is not durable across
   process restarts.
-- Adzuna live access is opt-in. A single controlled request succeeded, but the
-  complete LangGraph workflow has not been validated end to end using live
-  Adzuna retrieval. The automated Adzuna HTTP tests use mock sessions.
+- Adzuna live access is opt-in. One standalone Adzuna request succeeded, but
+  the complete LangGraph workflow has not been validated end to end. The
+  controlled end-to-end attempt stopped at the OpenAI model request because
+  the API account had no remaining credits (`429 credit_balance_exhausted`);
+  the Adzuna tool was not reached. Automated Adzuna HTTP tests use mock
+  sessions.
 - The Adzuna client does not apply a dedicated remote-work filter. It records
   this as a warning when a remote preference was requested.
 - The client preserves salary currency and period only when a response states
@@ -396,6 +407,13 @@ Pydantic schemas, a model-directed search tool, the Adzuna client, structured
 market analysis, a runnable CLI, automated tests, and two reproducible
 simulated sample executions. The one-page technical assessment write-up is
 included in [WRITEUP.md](WRITEUP.md).
+
+**Live-validation disclosure:** The complete live workflow has not been
+verified. The controlled end-to-end attempt was blocked by exhausted OpenAI
+API credits before the `search_jobs` tool could execute. The independent
+Adzuna request did succeed, but it is not evidence that the full agent works
+end to end. The sample reports are synthetic and are not substitutes for live
+market evidence.
 
 Possible follow-up work includes adding a dependency manifest and lockfile,
 durable checkpoint storage, an authorized live integration verification
