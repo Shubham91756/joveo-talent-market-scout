@@ -260,6 +260,25 @@ search was disabled, failed, or completed with zero postings.
 The graph state also contains a JSON serialization at `json_output`; the CLI
 does not currently print or save that JSON to a file.
 
+## Zero-LLM Adzuna retrieval test
+
+Before running the full agent, verify that the Adzuna data source works
+independently of OpenAI. This command uses the existing Adzuna client directly,
+makes one bounded title search (maximum 10 records), and prints normalized
+posting evidence. It does not call OpenAI, LangChain, or LangGraph.
+
+Configure `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` in your local `.env`, then run:
+
+```bash
+python -m scripts.adzuna_smoke_test "Data Analyst" "Bangalore" in --limit 5
+```
+
+The command defaults to five postings and disables automatic HTTP retries to
+avoid consuming additional API calls after a failed request. It reports the
+retrieved sample, salary disclosure coverage, employers, posting dates, and
+source URLs. A successful result validates Adzuna retrieval and normalization
+only; it does not validate the LLM tool-calling path or the complete agent.
+
 ## Simulated sample scenarios
 
 Run either complete workflow from the project root with the virtual
