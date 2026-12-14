@@ -123,9 +123,7 @@ The repository includes a pinned `requirements.txt` for reproducible dependency 
 │   └── skills.py
 ├── samples/
 │   ├── __init__.py
-│   ├── data_analyst_bangalore.json
 │   ├── data_analyst_bangalore.md
-│   ├── engineer_texas.json
 │   ├── engineer_texas.md
 │   ├── run_data_analyst_bangalore.py
 │   ├── run_engineer_texas.py
