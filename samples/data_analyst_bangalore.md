@@ -1,6 +1,6 @@
 # SIMULATED DATA — NOT LIVE MARKET RESULTS
 
-> Every posting, employer, identifier, and computed result below is fictional. These outputs are for workflow demonstration only and must not be interpreted as real vacancy or compensation statistics.
+> Every posting, employer, identifier, and computed result below is fictional. These outputs are for workflow demonstration only and must not be interpreted as real vacancy or compensation statistics. Posting dates are fixed synthetic fixture dates used to test date handling; they do not represent current or historical live job-market activity.
 
 ## Scenario
 - Initial request: Data Analyst, Bangalore
